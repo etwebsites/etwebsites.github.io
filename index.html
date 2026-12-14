@@ -135,6 +135,7 @@ h1 .ln>span{display:block}
 /* ===== sections ===== */
 section{position:relative;padding:clamp(90px,12vw,190px) var(--pad)}
 .dark{background:var(--night);color:var(--paper)}
+#prices{padding-top:clamp(80px,8vw,120px)}
 .kick{display:flex;align-items:center;gap:10px;color:var(--graphite);margin-bottom:26px}
 .dark .kick{color:rgba(236,232,222,.6)}
 .kick::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent)}
@@ -183,7 +184,7 @@ h2 .ln>span{display:block}
 .steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);position:relative;border-top:1px solid var(--line)}
 .steps::before{content:"";position:absolute;left:0;top:-1px;height:1px;width:100%;background:var(--ink);transform:scaleX(var(--h,0));transform-origin:left}
 .steps li{padding:26px 26px 0 0}
-.steps .n{color:var(--accent);display:block;margin-bottom:clamp(30px,5vw,80px)}
+.steps .n{color:var(--accent);display:block;margin-bottom:clamp(20px,2.4vw,32px)}
 .steps b{display:block;font-family:var(--disp);font-weight:700;font-stretch:112%;font-size:clamp(19px,1.7vw,25px);line-height:1.1;letter-spacing:-.01em;margin-bottom:12px}
 .steps span.d{color:var(--graphite);font-size:15.5px;display:block;max-width:22em}
 
@@ -534,9 +535,9 @@ dialog[open]{animation:pop .5s var(--ease)}
     c = aperture.getContext('2d');
     g = c.createRadialGradient(R, R, 0, R, R, R);
     g.addColorStop(0, '#000');
-    g.addColorStop(0.28, '#000');
-    g.addColorStop(0.48, 'rgba(0,0,0,.89)');
-    g.addColorStop(0.72, 'rgba(0,0,0,.34)');
+    g.addColorStop(0.45, '#000');
+    g.addColorStop(0.62, 'rgba(0,0,0,.89)');
+    g.addColorStop(0.82, 'rgba(0,0,0,.34)');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     c.fillStyle = g;
     c.fillRect(0, 0, SIZE, SIZE);
@@ -668,12 +669,13 @@ dialog[open]{animation:pop .5s var(--ease)}
       scale = 2.12 - 2.06 * q;
       ctx.globalCompositeOperation = 'destination-out';
       ctx.globalAlpha = 1 - smooth((p - 0.94) / 0.06);
-      ctx.drawImage(aperture, w * (1 - scale) / 2, h * (1 - scale) / 2,
-                    w * scale, h * scale);
+      // A round opening sized from the longer side, so it never reads as an oval vignette.
+      b = Math.max(w, h) * scale * 1.25;
+      ctx.drawImage(aperture, (w - b) / 2, (h - b) / 2, b, b);
       if (!reduced) {
         scale = 0.52 + 1.42 * q;
         ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = 0.72 * Math.sin(Math.PI * q);
+        ctx.globalAlpha = 0.22 * Math.sin(Math.PI * q);
         ctx.drawImage(streaks, w * (1 - scale) / 2, h * (1 - scale) / 2,
                       w * scale, h * scale);
       }
@@ -774,8 +776,10 @@ var DATA={"links": {"starter_deposit": "https://square.link/u/cqfgx3qQ", "starte
     var dz = 1 + ex * 0.2 + dq * 13;
     var yaw = 11 * (1 - orb) + mx * 1.2 * calm, pit = -5 * (1 - orb) - my * 1.0 * calm;
     /* the pivot is the business name (36,64), so the name keeps its place while the rest turns */
-    var zoom = 1 + (small ? 0.8 : 0.32) * (1 - S(seg(p, 0.19, 0.36)));
-    var k0 = sc * dz * zoom, tx0 = mix(ax - 36 - 464 * sc, cx - 36 - 464 * k0, m) + mx * 5 * calm, ty0 = mix(ay - 64 - 256 * sc, cy - 64 - 206 * k0, m) + my * 5 * calm;
+    var open = 1 - S(seg(p, 0.19, 0.36)), zoom = 1 + (small ? 0.8 : 0.4) * open;
+    /* at rest the listing sits further right on wide screens, then slides home as the site arrives */
+    var shift = small ? 0 : vw * 0.07 * (1 - S(seg(p, 0.1, 0.26)));
+    var k0 = sc * dz * zoom, tx0 = mix(ax - 36 - 464 * sc, cx - 36 - 464 * k0, m) + shift + mx * 5 * calm, ty0 = mix(ay - 64 - 256 * sc, cy - 64 - 206 * k0, m) + my * 5 * calm;
     var px = tx0 + 36 + 464 * k0, py = ty0 + 64 + 256 * k0;
     asm.style.transform = 'translate3d(' + tx0.toFixed(2) + 'px,' + ty0.toFixed(2) + 'px,0) rotateX(' + pit.toFixed(3) + 'deg) rotateY(' + yaw.toFixed(3) + 'deg) scale(' + k0.toFixed(4) + ')';
 
@@ -787,7 +791,7 @@ var DATA={"links": {"starter_deposit": "https://square.link/u/cqfgx3qQ", "starte
       fx = k ? Math.sin(t * 0.42 + T.ph) * 9 * k : 0; fy = k ? Math.cos(t * 0.35 + T.ph * 1.3) * 11 * k : 0;
       T.el.style.transform = 'translate3d(' + (T.tx * k + fx).toFixed(2) + 'px,' + (T.ty * k + fy).toFixed(2) + 'px,' + (T.tz * k + T.fz).toFixed(1) + 'px) rotateX(' + (T.rx * k).toFixed(2) + 'deg) rotateY(' + (T.ry * k).toFixed(2) + 'deg) rotateZ(' + (T.rz * k).toFixed(2) + 'deg) scale(' + (1 + (T.sc - 1) * k).toFixed(4) + ')';
       o = T.phone ? S(clamp(q * 2.2)) : (T.o0 + (1 - T.o0) * S(seg(u, 0, 0.5)));
-      if (T.strip) o *= 1 - joined; else if (!T.phone) o *= 1 - ex;
+      if (T.strip) o *= (1 - joined) * S(seg(p, 0.08, 0.2)); /* photo pieces stay out of sight until the card lifts */ else if (!T.phone) o *= 1 - ex;
       if (small && T.phone) o = 0;
       T.el.style.opacity = o.toFixed(3);
     }
@@ -798,7 +802,9 @@ var DATA={"links": {"starter_deposit": "https://square.link/u/cqfgx3qQ", "starte
     shell.style.transform = 'translate3d(0,0,' + (-240 * (1 - sh)).toFixed(1) + 'px) scale(' + (0.93 + 0.07 * sh).toFixed(4) + ')';
     shell.style.opacity = (S(seg(p, 0.21, 0.3)) * (1 - ex)).toFixed(3);
     var li = O(seg(p, 0.10, 0.21));
-    listing.style.transform = 'translate3d(0,' + (-22 * li).toFixed(2) + 'px,' + (46 * li).toFixed(1) + 'px)';
+    /* the card lifts straight toward the viewer and the name rides just in front of it, so the two never smear */
+    listing.style.transform = 'translate3d(0,0,' + (46 * li).toFixed(1) + 'px)';
+    brand.style.transform = 'translate3d(0,0,' + (47 * li * (1 - S(seg(p, 0.21, 0.3)))).toFixed(1) + 'px)';
     listing.style.opacity = (1 - S(seg(p, 0.12, 0.215))).toFixed(3);
     var c = S(seg(p, 0.225, 0.3));
     brand.style.color = 'rgb(' + Math.round(mix(20, 243, c)) + ',' + Math.round(mix(21, 239, c)) + ',' + Math.round(mix(18, 228, c)) + ')';
@@ -811,7 +817,7 @@ var DATA={"links": {"starter_deposit": "https://square.link/u/cqfgx3qQ", "starte
     var f = O(seg(p, 0.21, 0.34)), lift = li * (1 - S(seg(p, 0.21, 0.3)));
     var fxp = px + (mix(216, 500, f) - 500) * k0, fyp = py + (mix(340, 676, f) - 320) * k0;
     floor.style.transform = 'translate3d(' + fxp.toFixed(2) + 'px,' + fyp.toFixed(2) + 'px,0) scale(' + (mix(0.46, 1.04, f) * (1 + 0.18 * lift) * sc * zoom).toFixed(4) + ',' + (sc * zoom * mix(0.8, 1, f)).toFixed(4) + ')';
-    floor.style.opacity = (mix(0.85, 1, f) * (1 - 0.6 * lift) * (1 - ex)).toFixed(3);
+    floor.style.opacity = (mix(0.45, 1, f) * (1 - 0.6 * lift) * (1 - ex)).toFixed(3);
 
     var fade = 1 - ex;
     copy.style.opacity = fade.toFixed(3);
